@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tableau de bord — Analytics Trailers</title>
+
+  <!-- Bootstrap : la bibliothèque qui rend le design beau automatiquement -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <!-- Chart.js : pour les graphiques -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body { background-color: #0f1117; color: #e0e0e0; font-family: 'Segoe UI', sans-serif; }
+    .card { background-color: #1a1d27; border: 1px solid #2a2d3e; border-radius: 12px; }
+    .stat-card { transition: transform 0.2s; }
+    .stat-card:hover { transform: translateY(-4px); }
+    .stat-number { font-size: 2rem; font-weight: bold; color: #6c8ebf; }
+    .badge-vues   { background-color: #2563eb; }
+    .badge-likes  { background-color: #16a34a; }
+    .badge-comm   { background-color: #9333ea; }
+    h1 { color: #ffffff; }
+    .table { color: #e0e0e0; }
+    .table thead { background-color: #2a2d3e; }
+    .progress { background-color: #2a2d3e; height: 8px; }
+  </style>
+</head>
+<body>
+
+<div class="container py-5">
+
+  <!-- En-tête -->
+  <div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+      <h1>Tableau de bord Analytics</h1>
+      <p class="text-muted">Performances de vos trailers</p>
+    </div>
+    <span class="badge bg-success fs-6">{{ stats.nombre_trailers }} trailers suivis</span>
+  </div>
+
+  <!-- Cartes statistiques -->
+  <div class="row g-4 mb-5">
+
+    <div class="col-md-3">
+      <div class="card p-4 stat-card text-center">
+        <div class="stat-number">{{ "{:,}".format(stats.total_vues).replace(",", " ") }}</div>
+        <div class="text-muted mt-1">Total vues</div>
+        <span class="badge badge-vues mt-2">YouTube + TikTok</span>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card p-4 stat-card text-center">
+        <div class="stat-number">{{ "{:,}".format(stats.total_likes).replace(",", " ") }}</div>
+        <div class="text-muted mt-1">Total likes</div>
+        <span class="badge badge-likes mt-2">Toutes plateformes</span>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card p-4 stat-card text-center">
+        <div class="stat-number">{{ "{:,}".format(stats.total_commentaires).replace(",", " ") }}</div>
+        <div class="text-muted mt-1">Commentaires</div>
+        <span class="badge badge-comm mt-2">Engagement</span>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card p-4 stat-card text-center">
+        <div class="stat-number" style="font-size:1.1rem; color:#f59e0b;">
+          {{ stats.meilleur_trailer[:20] }}...
+        </div>
+        <div class="text-muted mt-1">Meilleur trailer</div>
+        <span class="badge bg-warning text-dark mt-2">N°1 des vues</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Graphique + Tableau côte à côte -->
+  <div class="row g-4 mb-5">
+
+    <!-- Graphique en barres -->
+    <div class="col-md-6">
+      <div class="card p-4">
+        <h5 class="mb-3">Vues par trailer</h5>
+        <canvas id="graphiqueVues"></canvas>
+      </div>
+    </div>
+
+    <!-- Graphique en donut (engagement) -->
+    <div class="col-md-6">
+      <div class="card p-4">
+        <h5 class="mb-3">Répartition de l'engagement</h5>
+        <canvas id="graphiqueEngagement"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Tableau détaillé -->
+  <div class="card p-4">
+    <h5 class="mb-4">Détail par trailer</h5>
+    <table class="table table-dark table-hover">
+      <thead>
+        <tr>
+          <th>Titre</th>
+          <th>Plateforme</th>
+          <th>Vues</th>
+          <th>Likes</th>
+          <th>Commentaires</th>
+          <th>Taux d'engagement</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for trailer in trailers %}
+        <tr>
+          <td><strong>{{ trailer.titre }}</strong></td>
+          <td>
+            {% if trailer.plateforme == "YouTube" %}
+              <span class="badge bg-danger">YouTube</span>
+            {% elif trailer.plateforme == "TikTok" %}
+              <span class="badge bg-dark border">TikTok</span>
+            {% else %}
+              <span class="badge bg-secondary">{{ trailer.plateforme }}</span>
+            {% endif %}
+          </td>
+          <td>{{ "{:,}".format(trailer.vues).replace(",", " ") }}</td>
+          <td>{{ "{:,}".format(trailer.likes).replace(",", " ") }}</td>
+          <td>{{ "{:,}".format(trailer.commentaires).replace(",", " ") }}</td>
+          <td>
+            {% set taux = ((trailer.likes + trailer.commentaires) / trailer.vues * 100) | round(2) %}
+            <div class="d-flex align-items-center gap-2">
+              <div class="progress flex-grow-1">
+                <div class="progress-bar bg-info" style="width: {{ [taux * 5, 100] | min }}%"></div>
+              </div>
+              <small>{{ taux }}%</small>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- Script pour les graphiques -->
+<script>
+// On récupère les données depuis l'API Python
+fetch("/api/trailers")
+  .then(r => r.json())
+  .then(trailers => {
+
+    const titres = trailers.map(t => t.titre.substring(0, 20) + "...");
+    const vues   = trailers.map(t => t.vues);
+    const likes  = trailers.map(t => t.likes);
+    const comms  = trailers.map(t => t.commentaires);
+
+    // --- Graphique 1 : Vues en barres ---
+    new Chart(document.getElementById("graphiqueVues"), {
+      type: "bar",
+      data: {
+        labels: titres,
+        datasets: [{
+          label: "Vues",
+          data: vues,
+          backgroundColor: "rgba(99, 102, 241, 0.7)",
+          borderColor: "rgba(99, 102, 241, 1)",
+          borderWidth: 1,
+          borderRadius: 6,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: "#e0e0e0" } } },
+        scales: {
+          x: { ticks: { color: "#aaa" }, grid: { color: "#2a2d3e" } },
+          y: { ticks: { color: "#aaa" }, grid: { color: "#2a2d3e" } }
+        }
+      }
+    });
+
+    // --- Graphique 2 : Engagement en donut ---
+    const totalLikes = likes.reduce((a, b) => a + b, 0);
+    const totalComms = comms.reduce((a, b) => a + b, 0);
+
+    new Chart(document.getElementById("graphiqueEngagement"), {
+      type: "doughnut",
+      data: {
+        labels: ["Likes", "Commentaires"],
+        datasets: [{
+          data: [totalLikes, totalComms],
+          backgroundColor: ["#16a34a", "#9333ea"],
+          borderWidth: 0,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { labels: { color: "#e0e0e0" } }
+        }
+      }
+    });
+
+  });
+</script>
+
+</body>
+</html>

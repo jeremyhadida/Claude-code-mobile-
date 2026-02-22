@@ -1,0 +1,58 @@
+{
+  "trailers": [
+    {
+      "id": 1,
+      "titre": "Dune : Partie 2 — Trailer Officiel",
+      "plateforme": "YouTube",
+      "vues": 45200000,
+      "likes": 1850000,
+      "commentaires": 92000,
+      "date_publication": "2023-11-15"
+    },
+    {
+      "id": 2,
+      "titre": "Dune : Partie 2 — TikTok Teaser",
+      "plateforme": "TikTok",
+      "vues": 12800000,
+      "likes": 980000,
+      "commentaires": 44000,
+      "date_publication": "2023-11-20"
+    },
+    {
+      "id": 3,
+      "titre": "Deadpool & Wolverine — Trailer",
+      "plateforme": "YouTube",
+      "vues": 38900000,
+      "likes": 1620000,
+      "commentaires": 78500,
+      "date_publication": "2024-02-12"
+    },
+    {
+      "id": 4,
+      "titre": "Deadpool & Wolverine — Teaser TikTok",
+      "plateforme": "TikTok",
+      "vues": 9400000,
+      "likes": 730000,
+      "commentaires": 31000,
+      "date_publication": "2024-02-14"
+    },
+    {
+      "id": 5,
+      "titre": "Alien : Romulus — Trailer Officiel",
+      "plateforme": "YouTube",
+      "vues": 22100000,
+      "likes": 890000,
+      "commentaires": 55000,
+      "date_publication": "2024-04-05"
+    },
+    {
+      "id": 6,
+      "titre": "Joker : Folie à Deux — Trailer Final",
+      "plateforme": "YouTube",
+      "vues": 18500000,
+      "likes": 610000,
+      "commentaires": 48000,
+      "date_publication": "2024-07-11"
+    }
+  ]
+}
