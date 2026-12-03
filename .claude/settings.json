@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)",
+      "Bash(doppler secrets get:*)",
+      "Bash(doppler secrets download:*)",
+      "Bash(cat .env*)",
+      "Bash(printenv:*)",
+      "Bash(env)"
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+# Configuration Doppler du projet (aucun secret ici, juste le "où chercher").
+# Après `doppler login`, lancez `doppler setup` à la racine : il lira ce fichier.
+setup:
+  - project: trailers-dashboard
+    config: dev

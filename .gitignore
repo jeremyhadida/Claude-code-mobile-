@@ -1,0 +1,13 @@
+# --- Secrets : ne jamais commiter ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+doppler.yaml.local
+
+# --- Python ---
+__pycache__/
+*.pyc
+.venv/
+venv/

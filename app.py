@@ -8,8 +8,28 @@
 from flask import Flask, render_template, jsonify
 import json
 import os
+import secrets
+
+# --- Secrets & configuration ---
+# Priorité : variables injectées par Doppler (`doppler run`) > fichier .env local.
+# load_dotenv n'écrase jamais une variable déjà définie.
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
 app = Flask(__name__)
+
+secret_key = os.environ.get("FLASK_SECRET_KEY")
+if not secret_key:
+    # Clé temporaire : suffisante en local, mais les sessions sont perdues au redémarrage.
+    secret_key = secrets.token_hex(32)
+    print("⚠️  FLASK_SECRET_KEY absente : clé temporaire générée (voir .env.example).")
+app.config["SECRET_KEY"] = secret_key
+
+DEBUG = os.environ.get("FLASK_DEBUG", "0") == "1"
+PORT = int(os.environ.get("PORT", "5000"))
 
 # --- Chargement des données ---
 def charger_donnees():
@@ -50,6 +70,6 @@ def api_trailers():
 if __name__ == "__main__":
     print("=" * 50)
     print("  Tableau de bord lancé !")
-    print("  Ouvrez : http://localhost:5000")
+    print(f"  Ouvrez : http://localhost:{PORT}")
     print("=" * 50)
-    app.run(debug=True, port=5000)
+    app.run(debug=DEBUG, port=PORT)
